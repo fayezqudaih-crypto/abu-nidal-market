@@ -38,6 +38,10 @@ box-shadow:0 5px 18px #0002}
 .stats b{display:block;font-size:25px;margin-top:6px}
 small{color:#64748b}.cust{color:#2563eb;font-weight:bold}
 .posGrid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.signature{text-align:center;color:#64748b;padding:18px;font-size:15px;
+border-top:1px solid #e2e8f0;margin-top:10px}
+.signature span{font-family:'Brush Script MT',cursive;
+font-size:28px;color:#0f172a}
 #login{position:fixed;inset:0;background:#0f172a;z-index:99;
 display:flex;align-items:center;justify-content:center;padding:20px}
 .loginBox{background:#fff;border-radius:20px;padding:28px;
@@ -53,7 +57,8 @@ width:100%;max-width:380px;text-align:center}
  .nav{flex:1;min-width:62px;text-align:center;font-size:18px;padding:8px 2px;margin:0}
  .nav span.txt{display:block;font-size:10px;margin-top:2px}
  .badge{float:none;font-size:11px;padding:1px 6px}
- .main{margin:0;padding:12px 12px 95px}
+ .main{margin:0;padding:12px 12px 20px}
+ .signature{padding-bottom:100px}
  h1{font-size:23px}
 }
 </style>
@@ -202,6 +207,8 @@ onkeydown="if(event.key=='Enter')backupGmail()">
 </div>
 </section>
 
+<div class="signature" dir="ltr">Designed &amp; Developed by <span>Fayez Qudaih</span> ✍️</div>
+
 </main>
 
 <script>
@@ -287,6 +294,8 @@ function printInvoice(v){
  table{width:100%;border-collapse:collapse;margin:12px 0}
  td,th{border-bottom:1px dashed #999;padding:7px;text-align:right}
  .tot{font-size:20px;font-weight:bold}
+ .sig{margin-top:15px;color:#555;font-size:13px}
+ .sig span{font-family:'Brush Script MT',cursive;font-size:22px;color:#000}
  </style></head><body>
  <h2>🏪 سوبر ماركت<br>أبو نضال قديح</h2>
  <p>فاتورة رقم ${v.id}<br>${v.date}<br>الزبون: ${v.customer}</p>
@@ -300,6 +309,7 @@ function printInvoice(v){
  ${v.debtAdded?'<br>باقي دين: '+v.debtAdded+
   ' ₪<br>مجموع دينه: '+v.debtAfter+' ₪':''}</p>
  <p>شكراً لزيارتكم 🌹</p>
+ <p class="sig" dir="ltr">Designed &amp; Developed by <span>Fayez Qudaih</span> ✍️</p>
  <script>window.onload=()=>window.print()<\/script>
  </body></html>`);
  w.document.close();
@@ -527,6 +537,5 @@ function show(){
 }
 show();
 </script>
- <div dir="ltr" style="text-align:center;color:#64748b;padding:18px;font-size:15px">Designed &amp; Developed by <span style="font-family:'Brush Script MT',cursive;font-size:26px;color:#0f172a">Fayez Qudaih</span> ✍️</div>
 </body>
 </html>
