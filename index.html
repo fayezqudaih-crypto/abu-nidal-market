@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>سوبر ماركت أبو نضال قديح</title>
+<style>
+*{box-sizing:border-box;font-family:Arial}
+body{margin:0;background:#f1f5f9;display:flex}
+.sidebar{width:220px;min-height:100vh;background:#0f172a;color:#fff;
+padding:20px 12px;position:fixed;right:0;top:0;z-index:5;overflow-y:auto}
+.sidebar h2{text-align:center;font-size:20px;line-height:1.6}
+.nav{width:100%;padding:13px;margin:6px 0;border:0;border-radius:12px;
+background:transparent;color:#fff;font-size:16px;text-align:right;cursor:pointer}
+.nav.active{background:#16a34a;font-weight:bold}
+.badge{background:#dc2626;color:#fff;border-radius:20px;
+padding:2px 9px;font-size:14px;float:left}
+.main{flex:1;margin-right:220px;padding:20px}
+.page{display:none}.page.active{display:block}
+.card{background:#fff;border-radius:16px;padding:18px;
+box-shadow:0 5px 18px #0002;margin-bottom:15px}
+input,button{width:100%;padding:13px;margin:6px 0;border:1px solid #ddd;
+border-radius:10px;font-size:16px}
+button{background:#16a34a;color:#fff;border:0;cursor:pointer;font-weight:bold}
+.blue{background:#2563eb}.orange{background:#ea580c}.purple{background:#7c3aed}
+.red{background:#dc2626;width:auto;padding:6px 12px}
+.small{width:auto;padding:9px 13px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:8px;
+background:#f8fafc;padding:10px;border-radius:10px;margin:7px 0;flex-wrap:wrap}
+.first{border:2px solid #16a34a;background:#f0fdf4}
+.out{background:#fef2f2;border:1px solid #fecaca}
+.low,.debt{color:#dc2626;font-weight:bold}
+.total{font-size:24px;font-weight:bold;text-align:center;color:#16a34a}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+gap:12px;margin-bottom:15px}
+.stats div{background:#fff;border-radius:16px;padding:16px;text-align:center;
+box-shadow:0 5px 18px #0002}
+.stats b{display:block;font-size:25px;margin-top:6px}
+small{color:#64748b}.cust{color:#2563eb;font-weight:bold}
+.posGrid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+#login{position:fixed;inset:0;background:#0f172a;z-index:99;
+display:flex;align-items:center;justify-content:center;padding:20px}
+.loginBox{background:#fff;border-radius:20px;padding:28px;
+width:100%;max-width:380px;text-align:center}
+.loginBox .icon{font-size:55px}
+@media(max-width:900px){.posGrid{grid-template-columns:1fr}}
+@media(max-width:700px){
+ body{display:block}
+ .sidebar{top:auto;bottom:0;right:0;left:0;width:100%;min-height:auto;
+ padding:6px;box-shadow:0 -3px 15px #0003}
+ .sidebar h2{display:none}
+ .menu{display:flex;gap:3px;overflow-x:auto}
+ .nav{flex:1;min-width:62px;text-align:center;font-size:18px;padding:8px 2px;margin:0}
+ .nav span.txt{display:block;font-size:10px;margin-top:2px}
+ .badge{float:none;font-size:11px;padding:1px 6px}
+ .main{margin:0;padding:12px 12px 95px}
+ h1{font-size:23px}
+}
+</style>
+</head>
+<body>
+
+<div id="login">
+<div class="loginBox">
+<div class="icon">🏪</div>
+<h2>سوبر ماركت<br>أبو نضال قديح</h2>
+<p id="loginText"></p>
+<input id="pass" type="password" placeholder="🔒 كلمة المرور"
+onkeydown="if(event.key=='Enter'){savedPass?login():pass2.focus()}">
+<input id="pass2" type="password" placeholder="🔒 أكد كلمة المرور"
+onkeydown="if(event.key=='Enter')login()">
+<button onclick="login()" id="loginBtn">دخول</button>
+</div>
+</div>
+
+<aside class="sidebar">
+<h2>🏪 سوبر ماركت<br>أبو نضال قديح</h2>
+<div class="menu">
+<button class="nav active" onclick="go('home',this)">🏠<span class="txt">الرئيسية</span></button>
+<button class="nav" onclick="go('store',this)">📦<span class="txt">المخزن</span></button>
+<button class="nav" onclick="go('shortPage',this)">⚠️<span class="txt">النواقص</span>
+<span class="badge" id="shortBadge">0</span></button>
+<button class="nav" onclick="go('debtsPage',this)">📒<span class="txt">الديون</span></button>
+<button class="nav" onclick="go('invoicesPage',this)">🗂️<span class="txt">الفواتير</span></button>
+<button class="nav" onclick="go('reports',this)">📊<span class="txt">التقارير</span></button>
+<button class="nav" onclick="go('settings',this)">⚙️<span class="txt">الإعدادات</span></button>
+</div>
+</aside>
+
+<main class="main">
+
+<section id="home" class="page active">
+<h1>🏠 سوبر ماركت أبو نضال قديح</h1>
+<div class="stats">
+<div>💰 مبيعات اليوم<b id="todaySales">0 ₪</b></div>
+<div>🧾 الفواتير<b id="bills">0</b></div>
+<div>📒 الديون<b id="allDebt" class="debt">0 ₪</b></div>
+<div>⚠️ نواقص<b id="lowCount">0</b></div>
+</div>
+<h2>🧾 نقطة البيع</h2>
+<div class="posGrid">
+<div class="card">
+<input id="posSearch" placeholder="🔍 اسم الصنف"
+oninput="show()" onkeydown="if(event.key=='Enter')sellFirst()">
+<div id="posProducts"></div>
+</div>
+<div class="card">
+<h3>الفاتورة الحالية</h3>
+<input id="customer" placeholder="👤 اسم الزبون" oninput="showDebtHint()"
+onkeydown="if(event.key=='Enter')paid.focus()">
+<p id="debtHint" class="debt"></p>
+<div id="cart"></div>
+<p class="total">المجموع: <span id="total">0</span> ₪</p>
+<input id="paid" type="number" placeholder="كم دفع الزبون؟" oninput="changeCalc()"
+onkeydown="if(event.key=='Enter')checkout(false)">
+<p class="total" id="change"></p>
+<button class="blue" onclick="checkout(true)">✅ بيع وطباعة فاتورة</button>
+<button onclick="checkout(false)">بيع بدون طباعة</button>
+<button onclick="cancelCart()" style="background:#64748b">إلغاء الفاتورة</button>
+</div>
+</div>
+</section>
+
+<section id="store" class="page">
+<h1>📦 المخزن</h1>
+<div class="card">
+<h3>➕ إضافة منتج</h3>
+<input id="pname" placeholder="اسم المنتج"
+onkeydown="if(event.key=='Enter')pprice.focus()">
+<input id="pprice" type="number" placeholder="السعر بالشيكل"
+onkeydown="if(event.key=='Enter')pqty.focus()">
+<input id="pqty" type="number" placeholder="الكمية بالمخزن"
+onkeydown="if(event.key=='Enter')addProduct()">
+<button onclick="addProduct()">إضافة للمخزن</button>
+</div>
+<div class="card">
+<input id="search" placeholder="🔍 اسم المنتج" oninput="show()"
+onkeydown="if(event.key=='Enter')this.blur()">
+<div id="products"></div>
+</div>
+</section>
+
+<section id="shortPage" class="page">
+<h1>⚠️ نواقص المخزن</h1>
+<div class="card">
+<label>الحد:</label>
+<input id="limit" type="number" value="10" min="0" oninput="show()"
+onkeydown="if(event.key=='Enter')this.blur()">
+<div id="shortages"></div>
+<button class="orange" onclick="copyShortages()">📋 نسخ قائمة النواقص</button>
+</div>
+</section>
+
+<section id="debtsPage" class="page">
+<h1>📒 الديون</h1>
+<div class="card">
+<input id="debtSearch" placeholder="🔍 اسم الزبون" oninput="show()"
+onkeydown="if(event.key=='Enter')this.blur()">
+<div id="debts"></div>
+</div>
+</section>
+
+<section id="invoicesPage" class="page">
+<h1>🗂️ الفواتير المحفوظة</h1>
+<div class="card">
+<input id="invSearch" placeholder="🔍 اسم الزبون أو رقم الفاتورة" oninput="show()"
+onkeydown="if(event.key=='Enter')this.blur()">
+<div id="invoices"></div>
+</div>
+</section>
+
+<section id="reports" class="page">
+<h1>📊 تقارير المبيعات</h1>
+<div class="stats">
+<div>📅 اليوم<b id="rToday">0 ₪</b><small id="rTodayBills"></small></div>
+<div>🗓️ هاد الشهر<b id="rMonth">0 ₪</b><small id="rMonthBills"></small></div>
+<div>💰 كل المبيعات<b id="rAll">0 ₪</b><small id="rAllBills"></small></div>
+<div>📒 الديون برا<b id="rDebt" class="debt">0 ₪</b><small id="rDebtCount"></small></div>
+</div>
+<div class="card"><h3>🏆 أكتر منتجات بتنباع</h3><div id="topProducts"></div></div>
+<div class="card"><h3>👥 أكتر زباين بيشتروا</h3><div id="topCustomers"></div></div>
+</section>
+
+<section id="settings" class="page">
+<h1>⚙️ الإعدادات</h1>
+<div class="card">
+<h3>☁️ النسخ الاحتياطي</h3>
+<input id="gmail" type="email" placeholder="📧 الإيميل"
+onkeydown="if(event.key=='Enter')backupGmail()">
+<button class="blue" onclick="backupGmail()">📧 نسخ احتياطي على الجيميل</button>
+<button onclick="downloadBackup()">⬇️ تنزيل نسخة احتياطية بس</button>
+</div>
+<div class="card">
+<h3>♻️ استعادة نسخة</h3>
+<input id="restoreFile" type="file" accept=".json">
+<button class="orange" onclick="restore()">استعادة البيانات من الملف</button>
+</div>
+<div class="card">
+<h3>🔒 كلمة المرور</h3>
+<button onclick="changePass()">تغيير كلمة المرور</button>
+<button class="red" style="width:100%" onclick="location.reload()">🚪 تسجيل خروج</button>
+</div>
+</section>
+
+</main>
+
+<script>
+let products=JSON.parse(localStorage.getItem('products')||'[]');
+let invoices=JSON.parse(localStorage.getItem('invoices')||'[]');
+let debts=JSON.parse(localStorage.getItem('debts')||'{}');
+let cart=[];
+let sales=+localStorage.getItem('sales')||0;
+let bills=+localStorage.getItem('bills')||0;
+gmail.value=localStorage.getItem('gmail')||'fayezqubeh@gmail.com';
+
+let savedPass=localStorage.getItem('shopPass');
+if(savedPass){
+ loginText.textContent='كلمة المرور';
+ pass2.style.display='none';
+}else{
+ loginText.textContent='كلمة مرور جديدة';
+ loginBtn.textContent='إنشاء الحساب والدخول';
+}
+function login(){
+ if(!pass.value)return alert('اكتب كلمة المرور');
+ if(!savedPass){
+  if(pass.value.length<4)return alert('خليها 4 على الأقل');
+  if(pass.value!==pass2.value)return alert('كلمتين المرور مش زي بعض');
+  localStorage.setItem('shopPass',pass.value);
+ }else if(pass.value!==savedPass)return alert('❌ كلمة المرور غلط');
+ document.getElementById('login').style.display='none';
+ show();posSearch.focus();
+}
+function changePass(){
+ let old=prompt('كلمة المرور الحالية');
+ if(old!==localStorage.getItem('shopPass'))return alert('❌ غلط');
+ let n=prompt('كلمة المرور الجديدة');
+ if(!n||n.length<4)return alert('خليها 4 على الأقل');
+ localStorage.setItem('shopPass',n);alert('✅ تغيرت');
+}
+
+function backupData(){
+ return JSON.stringify({products,invoices,debts,sales,bills,
+  date:new Date().toLocaleString('ar')},null,2);
+}
+function downloadBackup(){
+ let a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([backupData()],
+  {type:'application/json'}));
+ a.download='نسخة-سوبر-ماركت-أبو-نضال-قديح-'+
+  new Date().toISOString().slice(0,10)+'.json';
+ a.click();
+}
+function backupGmail(){
+ if(!gmail.value.includes('@'))return alert('اكتب إيميلك صح');
+ localStorage.setItem('gmail',gmail.value);
+ downloadBackup();
+ let s=encodeURIComponent('نسخة احتياطية - سوبر ماركت أبو نضال قديح '+
+  new Date().toLocaleDateString('ar'));
+ let b=encodeURIComponent('المبيعات: '+sales+' شيكل | الفواتير: '+bills+
+  '\nارفق ملف النسخة اللي نزل عندك وابعت الإيميل.');
+ window.location.href='https://mail.google.com/mail/?view=cm&fs=1&to='+
+  encodeURIComponent(gmail.value)+'&su='+s+'&body='+b;
+}
+function restore(){
+ let f=restoreFile.files[0];
+ if(!f)return alert('اختار ملف النسخة');
+ let r=new FileReader();
+ r.onload=function(){
+  try{
+   let d=JSON.parse(r.result);
+   if(!confirm('هاد بيبدل بياناتك الحالية، أكيد؟'))return;
+   products=d.products||[];invoices=d.invoices||[];
+   debts=d.debts||{};sales=d.sales||0;bills=d.bills||0;
+   save();show();alert('✅ رجعت بياناتك');
+  }catch(e){alert('❌ ملف غلط');}
+ };
+ r.readAsText(f);
+}
+
+function printInvoice(v){
+ let w=window.open('','_blank','width=420,height=600');
+ if(!w)return alert('اسمح بالنوافذ المنبثقة');
+ w.document.write(`<html dir="rtl"><head><meta charset="UTF-8">
+ <title>فاتورة ${v.id}</title><style>
+ body{font-family:Arial;width:300px;margin:auto;padding:15px;text-align:center}
+ table{width:100%;border-collapse:collapse;margin:12px 0}
+ td,th{border-bottom:1px dashed #999;padding:7px;text-align:right}
+ .tot{font-size:20px;font-weight:bold}
+ </style></head><body>
+ <h2>🏪 سوبر ماركت<br>أبو نضال قديح</h2>
+ <p>فاتورة رقم ${v.id}<br>${v.date}<br>الزبون: ${v.customer}</p>
+ <table><tr><th>المنتج</th><th>العدد</th><th>المبلغ</th></tr>
+ ${v.items.map(x=>`<tr><td>${x.name}</td><td>${x.qty}</td>
+ <td>${x.price*x.qty} ₪</td></tr>`).join('')}
+ </table>
+ <p class="tot">المجموع: ${v.total} ₪</p>
+ <p>دفع: ${v.paid} ₪
+ ${v.paid>v.total?'<br>الباقي: '+(v.paid-v.total)+' ₪':''}
+ ${v.debtAdded?'<br>باقي دين: '+v.debtAdded+
+  ' ₪<br>مجموع دينه: '+v.debtAfter+' ₪':''}</p>
+ <p>شكراً لزيارتكم 🌹</p>
+ <script>window.onload=()=>window.print()<\/script>
+ </body></html>`);
+ w.document.close();
+}
+
+function go(id,btn){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('.nav').forEach(b=>b.classList.remove('active'));
+ btn.classList.add('active');show();
+ if(id=='home')posSearch.focus();
+ if(id=='store')pname.focus();
+}
+function save(){
+ localStorage.setItem('products',JSON.stringify(products));
+ localStorage.setItem('invoices',JSON.stringify(invoices));
+ localStorage.setItem('debts',JSON.stringify(debts));
+ localStorage.setItem('sales',sales);
+ localStorage.setItem('bills',bills);
+}
+function addProduct(){
+ if(!pname.value||!pprice.value||!pqty.value)return alert('عبّي كل الخانات');
+ products.push({name:pname.value,price:+pprice.value,qty:+pqty.value});
+ pname.value=pprice.value=pqty.value='';save();show();
+ pname.focus();
+}
+function editProduct(i){
+ let p=products[i];
+ let name=prompt('اسم المنتج:',p.name);
+ if(name===null)return;
+ let price=prompt('السعر بالشيكل:',p.price);
+ if(price===null)return;
+ let qty=prompt('الكمية بالمخزن:',p.qty);
+ if(qty===null)return;
+ if(!name.trim()||isNaN(+price)||isNaN(+qty))return alert('اكتب قيم صح');
+ p.name=name.trim();p.price=+price;p.qty=+qty;
+ save();show();
+}
+function restock(i){
+ let a=prompt('كم حبة جبت من '+products[i].name+'؟ الباقي: '+products[i].qty);
+ if(a===null)return;a=+a;
+ if(!a||a<=0)return alert('اكتب عدد صح');
+ products[i].qty+=a;save();show();
+}
+function copyShortages(){
+ let lim=+limit.value||0;
+ let list=products.filter(p=>p.qty<=lim)
+  .map(p=>'- '+p.name+' (باقي '+p.qty+')').join('\n');
+ if(!list)return alert('ما في نواقص');
+ navigator.clipboard.writeText('⚠️ نواقص السوبر ماركت:\n'+list);
+ alert('📋 انسخت');
+}
+function sellFirst(){
+ let q=posSearch.value.trim();
+ if(!q){customer.focus();return;}
+ let i=products.findIndex(p=>p.name.startsWith(q)&&p.qty>0);
+ if(i==-1)i=products.findIndex(p=>p.name.includes(q)&&p.qty>0);
+ if(i==-1)return alert('ما في صنف بهالاسم أو خلص');
+ sell(i);
+ posSearch.value='';
+ show();
+ posSearch.focus();
+}
+function sell(i){
+ if(products[i].qty<=0)return alert('خلص هاد المنتج');
+ products[i].qty--;
+ let f=cart.find(x=>x.name==products[i].name);
+ if(f)f.qty++;else cart.push({name:products[i].name,price:products[i].price,qty:1});
+ save();show();
+}
+function cancelCart(){
+ cart.forEach(x=>{
+  let p=products.find(p=>p.name==x.name);
+  if(p)p.qty+=x.qty;
+ });
+ cart=[];customer.value='';paid.value='';
+ debtHint.textContent='';change.textContent='';
+ save();show();posSearch.focus();
+}
+function del(i){if(confirm('تحذف المنتج؟')){products.splice(i,1);save();show();}}
+function total(){return cart.reduce((a,x)=>a+x.price*x.qty,0)}
+function showDebtHint(){
+ let n=customer.value.trim();
+ debtHint.textContent=(n&&debts[n]>0)?'⚠️ عليه دين قديم: '+debts[n]+' ₪':'';
+ changeCalc();
+}
+function changeCalc(){
+ if(paid.value===''){change.textContent='';return;}
+ let d=+paid.value-total();
+ change.textContent=d>=0?'الباقي للزبون: '+d+' ₪':'⚠️ دين عليه: '+(-d)+' ₪';
+ change.style.color=d>=0?'#16a34a':'#dc2626';
+}
+function checkout(print){
+ if(!cart.length)return alert('الفاتورة فاضية');
+ let name=customer.value.trim();
+ let pay=paid.value===''?total():+paid.value;
+ let remain=total()-pay;
+ if(remain>0&&!name){
+  alert('في باقي، اكتب اسم الزبون');
+  customer.focus();return;
+ }
+ if(!name)name='زبون نقدي';
+ if(remain>0)debts[name]=(debts[name]||0)+remain;
+ bills++;sales+=total();
+ let inv={id:bills,customer:name,ts:Date.now(),
+  date:new Date().toLocaleString('ar'),
+  items:JSON.parse(JSON.stringify(cart)),
+  total:total(),paid:pay,
+  debtAdded:remain>0?remain:0,debtAfter:debts[name]||0};
+ invoices.unshift(inv);
+ cart=[];paid.value='';customer.value='';posSearch.value='';
+ change.textContent='';debtHint.textContent='';save();show();
+ if(print)printInvoice(inv);
+ posSearch.focus();
+}
+function payDebt(name){
+ let a=prompt('كم دفع '+name+'؟ دينه '+debts[name]+' ₪');
+ if(a===null)return;a=+a;
+ if(!a||a<=0)return alert('اكتب مبلغ صح');
+ debts[name]-=a;
+ if(debts[name]<=0){alert('🎉 سدّد كل دينه');delete debts[name];}
+ else alert('ضل عليه '+debts[name]+' ₪');
+ save();show();
+}
+function viewInv(i){
+ let v=invoices[i];
+ alert('🧾 فاتورة '+v.id+'\n👤 '+v.customer+'\n'+v.date+'\n\n'+
+ v.items.map(x=>x.name+' × '+x.qty+' = '+(x.price*x.qty)+' ₪').join('\n')+
+ '\n\nالمجموع: '+v.total+' ₪\nدفع: '+v.paid+' ₪');
+}
+function delInv(i){
+ if(confirm('تحذف الفاتورة؟')){invoices.splice(i,1);save();show();}
+}
+function productHTML(p,i,forSale,isFirst){
+ return `<div class="item ${isFirst?'first':''}">
+  <span><b>${p.name}</b><br>${p.price} ₪ -
+  <span class="${p.qty<=10?'low':''}">باقي ${p.qty}</span></span>
+  ${forSale?
+   `<button class="small" onclick="sell(${i});posSearch.focus()">بيع</button>`:
+   `<span><button class="small purple" onclick="editProduct(${i})">✏️ تعديل</button>
+   <button class="small orange" onclick="restock(${i})">تعبئة</button>
+   <button class="red" onclick="del(${i})">حذف</button></span>`}
+ </div>`;
+}
+function report(){
+ let now=new Date();
+ let dayStart=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();
+ let monthStart=new Date(now.getFullYear(),now.getMonth(),1).getTime();
+ let today=invoices.filter(v=>v.ts>=dayStart);
+ let month=invoices.filter(v=>v.ts>=monthStart);
+ let sum=a=>a.reduce((x,v)=>x+v.total,0);
+ rToday.textContent=sum(today)+' ₪';
+ rTodayBills.textContent=today.length+' فاتورة';
+ todaySales.textContent=sum(today)+' ₪';
+ rMonth.textContent=sum(month)+' ₪';
+ rMonthBills.textContent=month.length+' فاتورة';
+ rAll.textContent=sales+' ₪';
+ rAllBills.textContent=bills+' فاتورة';
+ let dNames=Object.keys(debts).filter(n=>debts[n]>0);
+ rDebt.textContent=dNames.reduce((a,n)=>a+debts[n],0)+' ₪';
+ rDebtCount.textContent=dNames.length+' زبون عليه دين';
+ let prodCount={};
+ invoices.forEach(v=>v.items.forEach(x=>{
+  prodCount[x.name]=(prodCount[x.name]||0)+x.qty;
+ }));
+ topProducts.innerHTML=Object.entries(prodCount)
+  .sort((a,b)=>b[1]-a[1]).slice(0,10)
+  .map(([n,c],i)=>`<div class="item"><span>${i+1}. <b>${n}</b></span>
+  <b>انباع ${c}</b></div>`).join('')||'لسا ما في مبيعات';
+ let custSum={};
+ invoices.forEach(v=>{custSum[v.customer]=(custSum[v.customer]||0)+v.total;});
+ topCustomers.innerHTML=Object.entries(custSum)
+  .sort((a,b)=>b[1]-a[1]).slice(0,10)
+  .map(([n,c],i)=>`<div class="item">
+  <span>${i+1}. <span class="cust">👤 ${n}</span></span>
+  <b>${c} ₪</b></div>`).join('')||'لسا ما في زباين';
+}
+function show(){
+ let q=search.value||'',pq=posSearch.value.trim();
+ document.getElementById('products').innerHTML=
+  products.map((p,i)=>p.name.includes(q)?productHTML(p,i,false,false):'').join('')
+  ||'ما في منتجات';
+ let matches=products.map((p,i)=>({...p,i}))
+  .filter(p=>p.name.includes(pq))
+  .sort((a,b)=>(b.name.startsWith(pq)-a.name.startsWith(pq)));
+ document.getElementById('posProducts').innerHTML=
+  matches.map((p,idx)=>productHTML(p,p.i,true,pq&&idx==0)).join('')
+  ||'ما في صنف بهالاسم';
+ let lim=limit.value===''?10:+limit.value;
+ let short=products.map((p,i)=>({...p,i}))
+  .filter(p=>p.qty<=lim).sort((a,b)=>a.qty-b.qty);
+ document.getElementById('shortages').innerHTML=short.map(p=>
+  `<div class="item ${p.qty==0?'out':''}">
+   <span><b>${p.name}</b><br>
+   <span class="low">${p.qty==0?'❌ خلص':'⚠️ باقي '+p.qty}</span></span>
+   <button class="small orange" onclick="restock(${p.i})">➕ تعبئة</button>
+  </div>`).join('')||'🎉 ما في نواقص';
+ document.getElementById('cart').innerHTML=cart.map(x=>
+  `<div class="item"><span>${x.name} × ${x.qty}</span><b>${x.price*x.qty} ₪</b></div>`
+ ).join('')||'الفاتورة فاضية';
+ let dq=debtSearch.value||'';
+ let names=Object.keys(debts).filter(n=>debts[n]>0&&n.includes(dq));
+ document.getElementById('debts').innerHTML=names.map(n=>
+  `<div class="item"><span><span class="cust">👤 ${n}</span><br>
+   <span class="debt">عليه ${debts[n]} ₪</span></span>
+   <button class="small orange" onclick="payDebt('${n}')">💵 تسديد</button></div>`
+ ).join('')||'ما في ديون 🎉';
+ let iq=invSearch.value||'';
+ document.getElementById('invoices').innerHTML=invoices.map((v,i)=>
+  ((v.customer||'').includes(iq)||String(v.id).includes(iq))?
+  `<div class="item"><span><b>فاتورة ${v.id}</b> - ${v.total} ₪<br>
+   <span class="cust">👤 ${v.customer}</span>
+   ${v.debtAdded?' <span class="debt">| دين +'+v.debtAdded+' ₪</span>':''}<br>
+   <small>${v.date}</small></span>
+   <span><button class="small blue" onclick="viewInv(${i})">عرض</button>
+   <button class="small purple" onclick="printInvoice(invoices[${i}])">🖨️ طباعة</button>
+   <button class="red" onclick="delInv(${i})">حذف</button></span></div>`:''
+ ).join('')||'لسا ما في فواتير';
+ document.getElementById('total').textContent=total();
+ document.getElementById('bills').textContent=bills;
+ lowCount.textContent=short.length;
+ shortBadge.textContent=short.length;
+ allDebt.textContent=Object.values(debts).reduce((a,b)=>a+b,0)+' ₪';
+ report();
+}
+show();
+</script>
+</body>
+</html>
